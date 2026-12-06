@@ -113,6 +113,7 @@
   .form-group { margin-bottom: 14px; }
   .form-label { font-size: 12px; font-weight: 700; color: var(--text3); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 6px; display: block; }
   .form-input { width: 100%; background: var(--bg); border: 1.5px solid var(--border); border-radius: var(--radius-sm); color: var(--text); font-size: 15px; font-weight: 500; padding: 12px 14px; font-family: inherit; outline: none; transition: border-color 0.15s; }
+  textarea.form-input { resize: vertical; min-height: 80px; line-height: 1.6; }
   .form-input:focus { border-color: var(--accent); }
   .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .form-select { width: 100%; background: var(--bg); border: 1.5px solid var(--border); border-radius: var(--radius-sm); color: var(--text); font-size: 15px; padding: 12px 14px; font-family: inherit; outline: none; -webkit-appearance: none; cursor: pointer; }
@@ -209,7 +210,7 @@
         </div>
       </div>
     </div>
-    <div class="form-group"><label class="form-label">메모</label><input class="form-input" id="schedMemo" placeholder="선택사항"/></div>
+    <div class="form-group"><label class="form-label">메모</label><textarea class="form-input" id="schedMemo" placeholder="선택사항 (엔터로 줄바꿈 가능)" rows="3"></textarea></div>
     <div class="form-group">
       <label class="form-label" style="display:flex;align-items:center;gap:10px">
         반복 일정
@@ -340,7 +341,7 @@
         </div>
       </div>
     </div>
-    <div class="form-group"><label class="form-label">메모</label><input class="form-input" id="editSchedMemo" placeholder="선택사항"/></div>
+    <div class="form-group"><label class="form-label">메모</label><textarea class="form-input" id="editSchedMemo" placeholder="선택사항 (엔터로 줄바꿈 가능)" rows="3"></textarea></div>
     <div class="form-actions">
       <button class="btn-cancel" onclick="closeModal('editSchedModal')">취소</button>
       <button class="btn-submit" id="editSchedSubmitBtn" onclick="saveEditSchedule()">저장하기</button>
@@ -714,7 +715,7 @@ function populateHours(ids, defaultH) {
   });
 }
 function getTime(hId,mId){const h=document.getElementById(hId).value,m=document.getElementById(mId).value;return h?`${h}:${m}`:''}
-function setTime(hId,mId,val){if(!val){document.getElementById(hId).value='';document.getElementById(mId).value='00';return;}const[h,m]=val.split(':');document.getElementById(hId).value=h;document.getElementById(mId).value=Number(m)>=30?'30':'00';}
+function setTime(hId,mId,val){if(!val){document.getElementById(hId).value='';document.getElementById(mId).value='00';return;}const[h,m]=val.split(':');document.getElementById(hId).value=pad(parseInt(h,10));document.getElementById(mId).value=Number(m)>=30?'30':'00';}
 
 // 시작시간 변경 시 종료시간 자동 1시간 뒤 설정
 function onStartHourChange() {
