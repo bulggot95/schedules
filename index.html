@@ -113,7 +113,6 @@
   .form-group { margin-bottom: 14px; }
   .form-label { font-size: 12px; font-weight: 700; color: var(--text3); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 6px; display: block; }
   .form-input { width: 100%; background: var(--bg); border: 1.5px solid var(--border); border-radius: var(--radius-sm); color: var(--text); font-size: 15px; font-weight: 500; padding: 12px 14px; font-family: inherit; outline: none; transition: border-color 0.15s; }
-  textarea.form-input { resize: vertical; min-height: 80px; line-height: 1.6; }
   .form-input:focus { border-color: var(--accent); }
   .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .form-select { width: 100%; background: var(--bg); border: 1.5px solid var(--border); border-radius: var(--radius-sm); color: var(--text); font-size: 15px; padding: 12px 14px; font-family: inherit; outline: none; -webkit-appearance: none; cursor: pointer; }
@@ -210,7 +209,7 @@
         </div>
       </div>
     </div>
-    <div class="form-group"><label class="form-label">메모</label><textarea class="form-input" id="schedMemo" placeholder="선택사항 (엔터로 줄바꿈 가능)" rows="3"></textarea></div>
+    <div class="form-group"><label class="form-label">메모</label><input class="form-input" id="schedMemo" placeholder="선택사항"/></div>
     <div class="form-group">
       <label class="form-label" style="display:flex;align-items:center;gap:10px">
         반복 일정
@@ -341,7 +340,7 @@
         </div>
       </div>
     </div>
-    <div class="form-group"><label class="form-label">메모</label><textarea class="form-input" id="editSchedMemo" placeholder="선택사항 (엔터로 줄바꿈 가능)" rows="3"></textarea></div>
+    <div class="form-group"><label class="form-label">메모</label><input class="form-input" id="editSchedMemo" placeholder="선택사항"/></div>
     <div class="form-actions">
       <button class="btn-cancel" onclick="closeModal('editSchedModal')">취소</button>
       <button class="btn-submit" id="editSchedSubmitBtn" onclick="saveEditSchedule()">저장하기</button>
@@ -543,7 +542,7 @@ function renderCatList(){
   const list=document.getElementById('catList');
   list.innerHTML=categories.map(c=>`
     <div style="display:flex;align-items:center;gap:10px;background:var(--surface2);border-radius:10px;padding:10px 14px;border:1px solid var(--border)">
-      <div style="width:20px;height:20px;border-radius:50%;background:${c.color};flex-shrink:0"></div>
+      <input type="color" value="${c.color}" title="색상 변경" oninput="previewCatColor('${c.id}',this.value)" onchange="changeCatColor('${c.id}',this.value)" style="width:28px;height:28px;border:none;border-radius:50%;cursor:pointer;background:none;padding:0;flex-shrink:0"/>
       <span style="flex:1;font-size:14px;font-weight:600;color:var(--text)">${c.name}</span>
       <button onclick="deleteCat('${c.id}')" style="background:none;border:none;color:var(--text3);font-size:20px;cursor:pointer;line-height:1">×</button>
     </div>`).join('');
@@ -557,6 +556,21 @@ async function addCategory(){
   renderCatList();
   document.getElementById('newCatName').value='';
   await saveAllCats();
+}
+function previewCatColor(id,color){
+  const cat=categories.find(x=>x.id===id); if(!cat)return;
+  cat.color=color;
+}
+async function changeCatColor(id,color){
+  const cat=categories.find(x=>x.id===id); if(!cat)return;
+  cat.color=color;
+  saveCache();
+  renderAll();
+  try{
+    setSyncStatus('syncing','저장 중...');
+    await saveAllCats();
+    setSyncStatus('ok',`마지막 동기화 ${timeNow()}`);
+  }catch(e){ setSyncStatus('error','저장 실패'); }
 }
 async function deleteCat(id){
   categories=categories.filter(c=>c.id!==id);
