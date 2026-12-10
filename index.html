@@ -59,7 +59,7 @@
   .schedule-item .color-bar { width: 4px; flex-shrink: 0; background: var(--accent); }
   .schedule-item .item-body { padding: 12px 14px; flex: 1; min-width: 0; }
   .schedule-item .item-title { font-size: 15px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 4px; }
-  .schedule-item .item-meta { font-size: 12px; color: var(--text2); font-weight: 500; }
+  .schedule-item .item-meta { font-size: 12px; color: var(--text2); font-weight: 500; white-space: pre-wrap; word-break: break-word; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
   .schedule-item .item-time { padding: 12px 14px; display: flex; flex-direction: column; align-items: flex-end; justify-content: center; gap: 2px; flex-shrink: 0; }
   .schedule-item .time-start { font-size: 14px; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
   .schedule-item .time-end { font-size: 11px; color: var(--text3); }
@@ -492,6 +492,7 @@ function todayStr() {
   const d = new Date();
   return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 }
+function escHtml(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
 function pad(n) { return String(n).padStart(2,'0'); }
 function timeNow() { const n=new Date(); return `${pad(n.getHours())}:${pad(n.getMinutes())}`; }
 
@@ -709,7 +710,7 @@ function renderSchedules() {
       </div>
       <div class="item-body">
         <div class="item-title">${s.title}${catBadge}${repBadge}</div>
-        ${s.memo?`<div class="item-meta">${s.memo}</div>`:''}
+        ${s.memo?`<div class="item-meta">${escHtml(s.memo)}</div>`:''}
       </div>
       <div class="item-time">
         <span class="time-start">${s.start||'종일'}</span>
@@ -1124,7 +1125,7 @@ function openDetailModal(type,id) {
       <div class="detail-row"><span class="dr-label">날짜</span><span class="dr-val">${item.date.replace(/-/g,'.')}</span></div>
       ${item.start?`<div class="detail-row"><span class="dr-label">시간</span><span class="dr-val">${item.start}${item.end?' ~ '+item.end:''}</span></div>`:''}
       ${cat?`<div class="detail-row"><span class="dr-label">분류</span><span class="dr-val">${catBadge}</span></div>`:''}
-      ${item.memo?`<div class="detail-row"><span class="dr-label">메모</span><span class="dr-val">${item.memo}</span></div>`:''}`;
+      ${item.memo?`<div class="detail-row"><span class="dr-label">메모</span><span class="dr-val" style="white-space:pre-wrap;word-break:break-word">${escHtml(item.memo)}</span></div>`:''}`;
     document.getElementById('detailDeleteBtn').onclick=async()=>{
       if(!confirm('삭제할까요?')) return;
       schedules=schedules.filter(s=>s.id!==id); closeModal('detailModal'); renderAll();
